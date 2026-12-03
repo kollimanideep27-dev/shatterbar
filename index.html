@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SHATTERBAR // Protocol Bounce</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="game-shell">
+      <canvas id="game-canvas" width="1120" height="660" aria-label="Shatterbar game arena"></canvas>
+
+      <!-- Top HUD -->
+      <header id="hud-top" class="hud-layer hidden" aria-live="polite">
+        <div class="hud-cluster hud-left">
+          <div class="hud-panel health-panel" id="panel-kernel">
+            <div class="panel-row">
+              <span class="hud-tag">♥ KERNEL</span>
+              <span id="ui-kernel-hp" class="hud-num">100 / 100</span>
+            </div>
+            <div class="bar-track"><div id="bar-kernel-hp" class="bar-fill hp-fill"></div></div>
+            <div id="shard-status-kernel" class="shard-warning hidden">SHARD DETACHED!</div>
+          </div>
+
+          <div class="hud-panel core-panel" id="panel-core">
+            <div class="panel-row">
+              <span class="hud-tag">◆ CORE</span>
+              <span id="ui-core-hp" class="hud-num">100%</span>
+            </div>
+            <div class="bar-track"><div id="bar-core-hp" class="bar-fill core-fill"></div></div>
+          </div>
+
+          <div class="hud-panel weapon-panel" id="panel-weapon">
+            <span class="hud-tag">GUNS</span>
+            <span id="ui-weapon-tier" class="weapon-name">LV.1 PULSE</span>
+            <span id="ui-overdrive-timer" class="overdrive-pill hidden">OVERDRIVE 10s</span>
+          </div>
+        </div>
+
+        <div class="hud-cluster hud-center">
+          <div class="hud-panel wave-panel">
+            <span id="ui-act-label" class="hud-tag">ACT I</span>
+            <span id="ui-wave-num" class="hud-num">WAVE 1</span>
+          </div>
+          <div class="hud-panel res-panel">
+            <span class="res-chip scrap">⚙ <b id="ui-scrap">45</b></span>
+            <span class="res-chip flux">⚡ <b id="ui-flux">20</b></span>
+          </div>
+        </div>
+
+        <div class="hud-cluster hud-right">
+          <div class="hud-panel score-panel">
+            <div class="score-meta">
+              <span id="ui-combo" class="combo-tag">×1.0</span>
+              <span id="ui-score" class="score-num">0</span>
+            </div>
+            <div id="ui-rank" class="rank-badge rank-d">D</div>
+          </div>
+          <button id="btn-mute" class="icon-btn" title="Toggle Mute (M)" aria-label="Toggle Mute">🔊</button>
+          <button id="btn-pause" class="icon-btn" title="Pause / Controls (P or Esc)" aria-label="Pause and Controls">Ⅱ</button>
+        </div>
+      </header>
+
+      <!-- Boss HP Bar -->
+      <div id="boss-hud" class="boss-hud hidden">
+        <div class="boss-title-row">
+          <span id="ui-boss-name" class="boss-name">SAWJAW // DELETION UNIT</span>
+          <span id="ui-boss-hp-text" class="boss-hp-text">100%</span>
+        </div>
+        <div class="boss-bar-track"><div id="bar-boss-hp" class="boss-bar-fill"></div></div>
+      </div>
+
+      <!-- Kinetic Motion-Graphics Callout -->
+      <div id="kinetic-banner" class="kinetic-banner hidden"></div>
+
+      <!-- Bottom Clash-Style Base Build Dock -->
+      <footer id="hud-bottom" class="hud-layer hidden">
+        <div class="build-dock" id="build-dock">
+          <button class="build-btn" data-type="cultivator" id="btn-build-cultivator" title="Hotkey [1] — Generates Flux & Heal Orbs">
+            <span class="hotkey">1</span>
+            <span class="b-icon">🌱</span>
+            <span class="b-info"><b>Cultivator</b><small>25⚙ · Farm ⚡/♥</small></span>
+          </button>
+          <button class="build-btn" data-type="turret" id="btn-build-turret" title="Hotkey [2] — Auto-Turret & Upgrades Your Guns">
+            <span class="hotkey">2</span>
+            <span class="b-icon">🔫</span>
+            <span class="b-info"><b>Foundry</b><small>40⚙ 15⚡ · Guns</small></span>
+          </button>
+          <button class="build-btn" data-type="fence" id="btn-build-fence" title="Hotkey [3] — Blocks Enemies & Reflects Your Shots">
+            <span class="hotkey">3</span>
+            <span class="b-icon">🛡️</span>
+            <span class="b-info"><b>Fence</b><small>20⚙ · Reflect</small></span>
+          </button>
+          <button class="build-btn action-repair" id="btn-repair-all" title="Hotkey [F] — Repair all damaged structures">
+            <span class="hotkey">F</span>
+            <span class="b-icon">🔧</span>
+            <span class="b-info"><b>Repair</b><small>15⚙ · Fix Base</small></span>
+          </button>
+        </div>
+
+        <div class="ability-dock">
+          <div class="ability-pill" id="pill-dash">
+            <span class="ab-key">SHIFT</span>
+            <span>DASH</span>
+            <div class="ab-bar"><div id="bar-dash" class="ab-fill"></div></div>
+          </div>
+          <div class="ability-pill" id="pill-parry">
+            <span class="ab-key">SPACE / RMB</span>
+            <span>PARRY</span>
+            <div class="ab-bar"><div id="bar-parry" class="ab-fill parry"></div></div>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Pad Context Tooltip (appears when hovering/selecting a build pad) -->
+      <div id="pad-inspector" class="pad-inspector hidden">
+        <div id="pad-inspector-title" class="pad-title">Empty Pad</div>
+        <div id="pad-inspector-sub" class="pad-sub">Select 1/2/3 or click to build</div>
+        <div class="pad-actions hidden" id="pad-actions">
+          <button id="btn-pad-upgrade" class="mini-btn">⬆ Upgrade</button>
+          <button id="btn-pad-salvage" class="mini-btn danger">✕ Salvage</button>
+        </div>
+      </div>
+
+      <!-- Title Overlay -->
+      <section id="screen-title" class="overlay-screen">
+        <div class="card title-card">
+          <div class="badge">HACK CLUB HARVEST · BOUNCE BACK</div>
+          <h1 class="glitch-title">SHATTERBAR</h1>
+          <p class="subtitle">PROTOCOL BOUNCE // ACTION + BASE DEFENSE + META-UI PHYSICS</p>
+          <p class="tagline">
+            Defend your Sanctuary Core inside a collapsing OS. Cultivate Flux, forge double-loaded guns, raise reflective fences—and when enemies knock your own HUD off the screen, <b>bounce it right back through them.</b>
+          </p>
+
+          <div class="feature-grid">
+            <div class="feat"><b>⚔️ Combat &amp; Parry</b><span>WASD Move · LMB Fire · Shift Dash · Space/RMB Parry</span></div>
+            <div class="feat"><b>🏗️ Base Defense</b><span>[1] Farm Flux · [2] Gun Foundry · [3] Bounce Fence</span></div>
+            <div class="feat"><b>💥 Meta-UI Shatter</b><span>Hit detached HUD shards to juggle &amp; heal</span></div>
+            <div class="feat"><b>🔥 Clutch Surges</b><span>Grab Overdrive Caches for Double-Loaded power</span></div>
+          </div>
+
+          <div id="title-best-row" class="best-row">BEST SCORE: <b id="ui-best-score">0</b> · RANK <b id="ui-best-rank">D</b></div>
+
+          <div class="btn-row">
+            <button id="btn-start" class="btn btn-primary">INITIALIZE RUN</button>
+            <button id="btn-title-options" class="btn btn-secondary">OPTIONS</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Options / Pause Overlay -->
+      <section id="screen-options" class="overlay-screen hidden" role="dialog" aria-modal="true">
+        <div class="card options-card">
+          <h2>SYSTEM OPTIONS</h2>
+
+          <div class="option-row">
+            <label for="opt-volume">Master Volume <span id="opt-volume-val">75%</span></label>
+            <input id="opt-volume" type="range" min="0" max="100" value="75" />
+          </div>
+
+          <label class="toggle-row">
+            <input id="opt-mute" type="checkbox" />
+            <span>Mute All Audio</span>
+          </label>
+          <label class="toggle-row">
+            <input id="opt-reduced-shake" type="checkbox" />
+            <span>Reduced Screen Shake</span>
+          </label>
+          <label class="toggle-row">
+            <input id="opt-reduced-flash" type="checkbox" />
+            <span>Reduced Flashing &amp; Glitch</span>
+          </label>
+          <label class="toggle-row">
+            <input id="opt-colorblind" type="checkbox" checked />
+            <span>Color-Independent Icons &amp; Badges</span>
+          </label>
+
+          <details class="controls-guide" open>
+            <summary>HOW TO PLAY / CONTROLS</summary>
+            <div class="controls-grid">
+              <span><b>W A S D</b> Move the guardian</span>
+              <span><b>Left Click</b> Aim and fire</span>
+              <span><b>Shift</b> Dash through danger</span>
+              <span><b>Space / Right Click</b> Parry enemy shots</span>
+              <span><b>1 / 2 / 3</b> Choose a Cultivator, Foundry, or Fence</span>
+              <span><b>Click a glowing pad</b> Place or inspect a structure</span>
+              <span><b>F</b> Repair the Sanctuary Core and buildings</span>
+              <span><b>P or Esc</b> Pause and open this screen</span>
+            </div>
+            <p class="controls-tip">Tip: a parried shot and a detached HUD shard can both be bounced through enemies. Build one Cultivator first, then a Foundry.</p>
+          </details>
+
+          <div class="btn-row">
+            <button id="btn-options-resume" class="btn btn-primary">RESUME</button>
+            <button id="btn-options-restart" class="btn btn-secondary hidden">RESTART RUN</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory / Defeat / Endless Choice Overlay -->
+      <section id="screen-end" class="overlay-screen hidden" role="dialog" aria-modal="true">
+        <div class="card end-card">
+          <div id="end-badge" class="badge">PROTOCOL COMPLETE</div>
+          <h2 id="end-title">SYSTEM BOUNCED BACK</h2>
+          <p id="end-subtitle">The Auditor was shattered by its own erasure.</p>
+
+          <div class="end-rank-wrap">
+            <span class="end-rank-label">FINAL GRADE</span>
+            <span id="end-rank" class="rank-badge rank-s">S</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-tile"><span>SCORE</span><b id="stat-score">0</b></div>
+            <div class="stat-tile"><span>WAVE REACHED</span><b id="stat-wave">1</b></div>
+            <div class="stat-tile"><span>SHARDS RECLAIMED</span><b id="stat-shards">0</b></div>
+            <div class="stat-tile"><span>PARRIES LANDED</span><b id="stat-parries">0</b></div>
+          </div>
+
+          <div class="btn-row">
+            <button id="btn-endless" class="btn btn-gold hidden">ENTER ENDLESS OVERDRIVE</button>
+            <button id="btn-restart" class="btn btn-primary">PLAY AGAIN</button>
+            <button id="btn-end-title" class="btn btn-secondary">TITLE</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="src/audio.js"></script>
+  <script src="src/particles.js"></script>
+  <script src="src/entities.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
